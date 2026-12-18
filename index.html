@@ -5434,16 +5434,16 @@
         photoCards.push(cardObj);
       }
 
-      // 自动加载自定义 8 张相框照片（./photos/1.webp ~ 8.webp），替换默认抽象圆点，同时保留右上角随时上传换图
+      // 自动加载 4 张精选圣诞拉花相框照片（循环铺满 8 个 3D 相框），同时保留右上角随时上传换图
       const DEFAULT_PHOTO_URLS = [
-        './photos/1.webp',
-        './photos/2.webp',
-        './photos/3.webp',
-        './photos/4.webp',
-        './photos/5.webp',
-        './photos/6.webp',
-        './photos/7.webp',
-        './photos/8.webp'
+        './photos/01-christmas-tree-latte.webp',
+        './photos/02-reindeer-tulip-latte.webp',
+        './photos/03-christmas-star-foam.webp',
+        './photos/04-reindeer-foam-closeup.webp',
+        './photos/01-christmas-tree-latte.webp',
+        './photos/02-reindeer-tulip-latte.webp',
+        './photos/03-christmas-star-foam.webp',
+        './photos/04-reindeer-foam-closeup.webp'
       ];
       DEFAULT_PHOTO_URLS.forEach((photoUrl, idx) => {
         const card = photoCards[idx];
