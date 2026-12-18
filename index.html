@@ -4,10 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MochiTree — Spatial Soft-Body Installation</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/confetti.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
   <style>
+    body.mochi-embed #dispenserDock,
+    body.mochi-embed #topRightIcons {
+      top: 66px !important;
+    }
+    body.mochi-embed #githubGentleWhisper {
+      display: none !important;
+    }
     :root {
       --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
@@ -5427,6 +5434,37 @@
         photoCards.push(cardObj);
       }
 
+      // 自动加载自定义 8 张相框照片（./photos/1.webp ~ 8.webp），替换默认抽象圆点，同时保留右上角随时上传换图
+      const DEFAULT_PHOTO_URLS = [
+        './photos/1.webp',
+        './photos/2.webp',
+        './photos/3.webp',
+        './photos/4.webp',
+        './photos/5.webp',
+        './photos/6.webp',
+        './photos/7.webp',
+        './photos/8.webp'
+      ];
+      DEFAULT_PHOTO_URLS.forEach((photoUrl, idx) => {
+        const card = photoCards[idx];
+        if (!card) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const cvs = document.createElement('canvas');
+          cvs.width = 512;
+          cvs.height = 512;
+          const c = cvs.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          c.drawImage(img, (img.width - side) * 0.5, (img.height - side) * 0.5, side, side, 0, 0, 512, 512);
+          const tex = new THREE.CanvasTexture(cvs);
+          tex.encoding = THREE.sRGBEncoding;
+          card.photoMat.map = tex;
+          card.photoMat.needsUpdate = true;
+        };
+        img.src = photoUrl;
+      });
+
       // 3D Wax-Sealed Greeting Envelopes
       const greetingCards3D = [];
       const greetingCardHits = [];
@@ -8547,6 +8585,15 @@
           SoundEngine.unlockAndEnable();
           replayIntroGreetingCard();
         });
+      }
+
+      // 嵌入万事屋交互界面模式（?embed=1）：自动直达 64 只奶蛙 3D 圣诞树舞台
+      if (new URLSearchParams(location.search).get('embed') === '1') {
+        document.body.classList.add('mochi-embed');
+        introCeremony.phase = 'tree';
+        if (introCardCurtainEl) introCardCurtainEl.classList.add('hidden');
+        if (blessingInterludeEl) blessingInterludeEl.classList.remove('active', 'exiting');
+        revealMochiChromeUI();
       }
 
       // Top-Right GitHub Star Icon + 30-Second Active Exploration Gentle Whisper
